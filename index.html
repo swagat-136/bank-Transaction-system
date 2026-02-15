@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Modern Banking System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login/Register Screen -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">
+                        <div class="logo-icon">💳</div>
+                        <h1>SecureBank</h1>
+                    </div>
+                    <p class="tagline">Your trusted banking partner</p>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-form" class="auth-form active">
+                    <h2>Welcome Back</h2>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <input type="email" id="login-email" required placeholder="you@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign In</button>
+                    </form>
+                    <p class="switch-form">
+                        Don't have an account? 
+                        <a href="#" onclick="switchToRegister(event)">Create Account</a>
+                    </p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="register-form" class="auth-form">
+                    <h2>Create Account</h2>
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label for="register-name">Full Name</label>
+                            <input type="text" id="register-name" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">Email Address</label>
+                            <input type="email" id="register-email" required placeholder="you@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-phone">Phone Number (Optional)</label>
+                            <input type="tel" id="register-phone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">Password</label>
+                            <input type="password" id="register-password" required placeholder="••••••••" minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </form>
+                    <p class="switch-form">
+                        Already have an account? 
+                        <a href="#" onclick="switchToLogin(event)">Sign In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo-icon">💳</div>
+                <span>SecureBank</span>
+            </div>
+            <div class="nav-user">
+                <span id="user-name">User</span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Account Overview -->
+            <div class="account-overview">
+                <div class="balance-card">
+                    <div class="balance-header">
+                        <div>
+                            <p class="balance-label">Available Balance</p>
+                            <h1 class="balance-amount" id="balance-amount">₹0.00</h1>
+                        </div>
+                        <div class="account-badge">
+                            <span id="account-type">SAVINGS</span>
+                        </div>
+                    </div>
+                    <div class="account-number">
+                        <span>Account Number:</span>
+                        <strong id="account-number">-</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-grid">
+                    <button class="action-card" onclick="showModal('deposit-modal')">
+                        <div class="action-icon deposit">📥</div>
+                        <span>Deposit</span>
+                    </button>
+                    <button class="action-card" onclick="showModal('withdraw-modal')">
+                        <div class="action-icon withdraw">📤</div>
+                        <span>Withdraw</span>
+                    </button>
+                    <button class="action-card" onclick="showModal('transfer-modal')">
+                        <div class="action-icon transfer">💸</div>
+                        <span>Transfer</span>
+                    </button>
+                    <button class="action-card" onclick="loadTransactions()">
+                        <div class="action-icon statement">📊</div>
+                        <span>Statement</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="transactions-section">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                    <button onclick="loadTransactions()" class="btn btn-link">Refresh</button>
+                </div>
+                <div id="transactions-list" class="transactions-list">
+                    <p class="empty-state">No transactions yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Deposit Modal -->
+    <div id="deposit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Deposit Money</h2>
+                <button class="close-btn" onclick="closeModal('deposit-modal')">&times;</button>
+            </div>
+            <form onsubmit="handleDeposit(event)">
+                <div class="form-group">
+                    <label for="deposit-amount">Amount (₹)</label>
+                    <input type="number" id="deposit-amount" required min="1" step="0.01" placeholder="1000.00">
+                </div>
+                <div class="form-group">
+                    <label for="deposit-description">Description (Optional)</label>
+                    <input type="text" id="deposit-description" placeholder="Cash deposit">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('deposit-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Deposit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdraw-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Withdraw Money</h2>
+                <button class="close-btn" onclick="closeModal('withdraw-modal')">&times;</button>
+            </div>
+            <form onsubmit="handleWithdraw(event)">
+                <div class="form-group">
+                    <label for="withdraw-amount">Amount (₹)</label>
+                    <input type="number" id="withdraw-amount" required min="1" step="0.01" placeholder="500.00">
+                </div>
+                <div class="form-group">
+                    <label for="withdraw-description">Description (Optional)</label>
+                    <input type="text" id="withdraw-description" placeholder="Cash withdrawal">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('withdraw-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Withdraw</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div id="transfer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Transfer Money</h2>
+                <button class="close-btn" onclick="closeModal('transfer-modal')">&times;</button>
+            </div>
+            <form onsubmit="handleTransfer(event)">
+                <div class="form-group">
+                    <label for="transfer-to-account">To Account Number</label>
+                    <input type="text" id="transfer-to-account" required placeholder="ACC1234567890">
+                </div>
+                <div class="form-group">
+                    <label for="transfer-amount">Amount (₹)</label>
+                    <input type="number" id="transfer-amount" required min="1" step="0.01" placeholder="1000.00">
+                </div>
+                <div class="form-group">
+                    <label for="transfer-description">Description (Optional)</label>
+                    <input type="text" id="transfer-description" placeholder="Payment for services">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('transfer-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
